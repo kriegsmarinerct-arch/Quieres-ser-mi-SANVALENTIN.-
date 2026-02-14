@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para Junior Hiro Valera Guzmán</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Great+Vibes&family=Montserrat:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --red-premium: #800e13;
+            --red-bright: #ad2831;
+            --gold-real: #d4af37;
+            --paper: #f8f9fa;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            height: 100vh; width: 100vw;
+            background: #000;
+            background: radial-gradient(circle at center, #1a1a1a 0%, #000 100%);
+            display: flex; justify-content: center; align-items: center;
+            overflow: hidden; font-family: 'Montserrat', sans-serif;
+            perspective: 2000px;
+        }
+
+        #particle-canvas { position: absolute; top: 0; left: 0; z-index: 1; pointer-events: none; }
+
+        /* ESCENARIO */
+        .ultra-stage {
+            position: relative; z-index: 10;
+            width: 500px; height: 350px;
+            display: flex; justify-content: center; align-items: center;
+            transform-style: preserve-3d;
+            transition: transform 0.6s ease-out;
+        }
+
+        /* SOBRE */
+        .envelope {
+            position: relative; width: 480px; height: 320px;
+            background: var(--red-premium);
+            border-radius: 10px;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.8);
+            transform-style: preserve-3d;
+            transition: all 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .flap {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--red-bright);
+            clip-path: polygon(0 0, 100% 0, 50% 55%);
+            z-index: 50; transform-origin: top;
+            transition: transform 0.8s ease, z-index 0.3s;
+            border-bottom: 2px solid var(--gold-real);
+        }
+
+        .pocket {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 100%;
+            background: var(--red-premium);
+            clip-path: polygon(0 45%, 50% 100%, 100% 45%, 100% 100%, 0 100%);
+            z-index: 40; box-shadow: inset 0 -10px 30px rgba(0,0,0,0.5);
+        }
+
+        /* CARTA MEJORADA */
+        .letter {
+            position: absolute; bottom: 5%; left: 5%;
+            width: 90%; height: 90%;
+            background: var(--paper);
+            border-radius: 5px; z-index: 30;
+            padding: 35px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            opacity: 0;
+            transition: all 0.9s cubic-bezier(0.19, 1, 0.22, 1);
+            display: flex; flex-direction: column;
+        }
+
+        .letter-content {
+            flex: 1;
+            overflow-y: auto;
+            text-align: center;
+            display: flex; flex-direction: column; justify-content: center;
+        }
+
+        h1 { font-family: 'Cinzel Decorative', cursive; font-size: 1.8rem; color: var(--red-premium); margin-bottom: 15px; }
+        .text-body { font-size: 1.05rem; line-height: 1.6; color: #222; }
+        .highlight { color: var(--red-bright); font-weight: 700; border-bottom: 1px solid var(--gold-real); }
+        .signature { font-family: 'Great Vibes', cursive; font-size: 2.5rem; color: var(--gold-real); margin-top: 15px; }
+
+        /* SELLO */
+        .seal {
+            position: absolute; top: 180px; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90px; height: 90px;
+            background: radial-gradient(circle at 30% 30%, #ffd700, #8a6d3b);
+            border-radius: 50%; z-index: 60;
+            cursor: pointer; display: flex; justify-content: center; align-items: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            animation: pulse 2s infinite;
+        }
+        .seal span { font-size: 50px; color: white; }
+
+        /* ESTADOS ABIERTOS */
+        .envelope.open { transform: translateY(180px); }
+        .envelope.open .flap { transform: rotateX(180deg); z-index: 10; }
+        .envelope.open .seal { opacity: 0; pointer-events: none; }
+        .envelope.open .letter {
+            opacity: 1; transform: translateY(-520px) scale(1.15);
+            height: 600px; width: 480px; left: 0;
+            z-index: 100; box-shadow: 0 40px 100px rgba(0,0,0,0.6);
+        }
+
+        @keyframes pulse { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.1); } }
+
+        /* REPRODUCTOR OCULTO */
+        #player-container { position: absolute; top: -1000px; left: -1000px; }
+
+        @media (max-width: 600px) {
+            .envelope { width: 320px; height: 220px; }
+            .envelope.open .letter { width: 330px; height: 500px; transform: translateY(-420px) scale(1.05); }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="particle-canvas"></canvas>
+
+    <div class="ultra-stage" id="parallax-stage">
+        <div class="envelope" id="env">
+            <div class="flap"></div>
+            
+            <article class="letter">
+                <div class="letter-content">
+                    <h1>Eternamente Juntos</h1>
+                    <div class="text-body">
+                        <p>Para mi amado <span class="highlight">Junior Hiro Valera Guzmán</span>:</p><br>
+                        <p>Gracias por ser el hombre que Dios puso en mi camino. Tu entrega y tu fe son mi mayor orgullo. Hoy celebramos que el amor verdadero no tiene fin.</p><br>
+                        <p>Cada latido de mi corazón te pertenece.</p>
+                    </div>
+                    <div class="signature">Tu amor eterno</div>
+                </div>
+            </article>
+
+            <div class="pocket"></div>
+            <div class="seal" id="openBtn"><span>❤</span></div>
+        </div>
+    </div>
+
+    <div id="player-container"><div id="player"></div></div>
+
+    <script>
+        // CARGA API YOUTUBE
+        var player;
+        var apiReady = false;
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                height: '0',
+                width: '0',
+                videoId: 'gwyjDa3eZig', 
+                playerVars: {
+                    'autoplay': 0,
+                    'controls': 0,
+                    'loop': 1,
+                    'playlist': 'gwyjDa3eZig',
+                    'playsinline': 1
+                },
+                events: {
+                    'onReady': function(event) {
+                        apiReady = true;
+                    }
+                }
+            });
+        }
+
+        // LÓGICA DE ACTIVACIÓN
+        const openBtn = document.getElementById('openBtn');
+        const env = document.getElementById('env');
+
+        openBtn.addEventListener('click', function() {
+            // 1. Abrir visualmente
+            env.classList.add('open');
+
+            // 2. FORZAR AUDIO (Interacción directa requerida)
+            if (apiReady && player) {
+                player.unMute();
+                player.setVolume(100);
+                player.playVideo();
+            } else {
+                // Fallback: si la API no cargó a tiempo, intentamos cada 200ms
+                let retry = setInterval(() => {
+                    if(apiReady) {
+                        player.playVideo();
+                        clearInterval(retry);
+                    }
+                }, 200);
+            }
+            createExplosion();
+        });
+
+        // EFECTO PARALLAX
+        document.addEventListener('mousemove', (e) => {
+            if(!env.classList.contains('open')){
+                const x = (window.innerWidth / 2 - e.pageX) / 30;
+                const y = (window.innerHeight / 2 - e.pageY) / 30;
+                document.getElementById('parallax-stage').style.transform = `rotateY(${x}deg) rotateX(${-y}deg)`;
+            }
+        });
+
+        // MOTOR DE PARTÍCULAS
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor(x, y, burst = false) {
+                this.x = x || Math.random() * canvas.width;
+                this.y = y || canvas.height + 10;
+                this.size = Math.random() * (burst ? 8 : 4) + 1;
+                this.speedX = burst ? (Math.random() - 0.5) * 12 : (Math.random() - 0.5) * 2;
+                this.speedY = burst ? (Math.random() - 0.5) * 12 : Math.random() * -2 - 1;
+                this.opacity = 1;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.opacity -= 0.005;
+            }
+            draw() {
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = Math.random() > 0.5 ? '#d4af37' : '#ad2831';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function createExplosion() {
+            for(let i=0; i<100; i++) particles.push(new Particle(window.innerWidth/2, window.innerHeight/2, true));
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if(particles.length < 80) particles.push(new Particle());
+            particles.forEach((p, i) => {
+                p.update();
+                p.draw();
+                if(p.opacity <= 0) particles.splice(i, 1);
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>
